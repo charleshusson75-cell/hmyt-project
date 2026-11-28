@@ -52,12 +52,15 @@ committed results (Kaggle runs of 17–19 November).
   (`results/README.md`)
 - `slides/`: weekly reports (weeks 4–7) and the final presentation
 - `docs/reproducibility_checklist.md`: the course checklist, filled in; `docs/ai_disclosure_log.md`: how AI tools were used
+- `docs/datasheet.md`, `docs/tripod_ai_checklist.md`, `docs/probast_ai_self_appraisal.md`: data, reporting and risk of
+  bias, as asked by the course appendix on FAIR, TRIPOD+AI and PROBAST+AI (section "FAIR, TRIPOD+AI, PROBAST+AI" below)
 
 ## Data
 
 HMS Harmful Brain Activity Classification (Kaggle): https://www.kaggle.com/competitions/hms-harmful-brain-activity-classification.
 De-identified competition data. It is not copied here because the competition rules do not allow redistribution:
 sign in to Kaggle and accept the rules to get it. 106,800 labelled windows, 17,089 recordings, 1,950 patients.
+Datasheet, version and SHA-256 of `train.csv`: `docs/datasheet.md`.
 
 ## How to run (reproducibility)
 
@@ -95,7 +98,26 @@ One dataset (no external validation); 10 s windows while the experts saw 50 s an
 CNN learning rate from fold 0 only; fine-tuning given to the CNN only; 4 of 564 runs (all CNN) failed in every session and
 are missing (`results/final_cv/README.md`); TabPFN was not run with all training recordings (it is pretrained for at most
 10,000 training samples, `src/models/tabpfn.py`, `MAX_N`), so its curve stops at N = 10,000 and it is not in the
-Milestone 4 table (`m4_common.csv`, all recordings). Section V-D of the paper lists them all.
+Milestone 4 table (`m4_common.csv`, all recordings). Section V-E of the paper lists them all.
+
+## FAIR, TRIPOD+AI, PROBAST+AI
+
+The quick checklist of the course appendix (section 7), with where each item is answered:
+
+| Item | Status | Where |
+|---|---|---|
+| Datasheet: source, period, population, criteria, variables, limitations | Done (period and demographics are not provided by the data owners) | `docs/datasheet.md` |
+| Version and checksum of the training data | Done for `train.csv` (SHA-256); the EEG files are read on Kaggle, not checksummed | `docs/datasheet.md` |
+| No patient identifiers; legal basis | Done: pseudonymous IDs only, no data in this repository, Kaggle competition rules | `docs/datasheet.md`, Data above |
+| Guideline chosen by research question, checklist attached | TRIPOD+AI (development and internal validation of diagnostic models); 52 items filled in | `docs/tripod_ai_checklist.md` |
+| Outcome, label, T0, variables at T0 | Done | `docs/tripod_ai_checklist.md` (top) |
+| Split by patient; preprocessing fitted on training data only | Done, with an `assert` on disjoint patients | `src/hms_data.py`; paper III-B, III-C |
+| Logistic regression baseline | Done (band power, MiniRocket features, both) | paper III-D, Tables II-III |
+| AUC, calibration curve, calibration-in-the-large, slope, Brier, 95% CI | Done | paper III-E, IV-D, Fig. 5; `results/final_cv/analysis/m4_common.csv` |
+| Sample size and applicability | Training size is the studied variable; 1,053 test patients; PROBAST+AI: high risk of bias from the data (one centre, selected segments), low for the analysis | `docs/probast_ai_self_appraisal.md` |
+
+The paper also compares its results with published ones (Section V-A, Table IV: SPaRCNet, VIPEEGNet, the
+competition winner), with the reasons they are not directly comparable.
 
 ## Which numbers come from which table
 
